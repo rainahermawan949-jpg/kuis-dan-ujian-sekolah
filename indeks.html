@@ -1,0 +1,1074 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>PintarTest - Aplikasi Ujian Online</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        body {
+            font-family: 'Inter', sans-serif;
+        }
+        .page {
+            display: none;
+        }
+        .active-page {
+            display: block;
+        }
+        .auth-view {
+             display: none;
+        }
+        .active-auth-view {
+            display: block;
+        }
+        /* Custom scrollbar */
+        ::-webkit-scrollbar {
+            width: 8px;
+        }
+        ::-webkit-scrollbar-track {
+            background: #f1f1f1;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #888;
+            border-radius: 4px;
+        }
+        ::-webkit-scrollbar-thumb:hover {
+            background: #555;
+        }
+    </style>
+</head>
+<body class="bg-gray-100 text-gray-800">
+
+    <div id="app" class="container mx-auto p-4 md:p-8 max-w-5xl">
+
+        <!-- ===== HALAMAN OTENTIKASI (LOGIN & REGISTRASI) ===== -->
+        <div id="authPage" class="page active-page">
+            <div class="bg-white p-8 rounded-2xl shadow-lg max-w-md mx-auto mt-12">
+                <div class="text-center mb-8">
+                    <img src="https://i.imgur.com/k2oOTe8.png" alt="Logo PintarTest" class="w-32 h-32 mx-auto mb-4 rounded-full">
+                    <h1 class="text-3xl font-bold text-blue-600">PintarTest</h1>
+                </div>
+
+                <!-- FORM LOGIN -->
+                <div id="loginView" class="auth-view active-auth-view">
+                    <h2 class="text-xl font-semibold text-center mb-4">Login Akun</h2>
+                    <div class="space-y-4">
+                        <div>
+                            <label for="loginUsername" class="block text-sm font-medium text-gray-700">Username / NISN:</label>
+                            <input type="text" id="loginUsername" class="mt-1 block w-full px-3 py-2 bg-white border border-gray-300 rounded-md shadow-sm focus:outline-none focus:ring-blue-500 focus:border-blue-500" placeholder="Username (guru) / NISN (siswa)">
+                        </div>
+                        <div>
+                            <label for="loginPassword" class="block text-sm font-medium text-gray-700">Password:</label>
+                            <input type="password" id="loginPassword" class="mt-1 block w-full px-3 py-2 bg-white border border-gray-300 rounded-md shadow-sm focus:outline-none focus:ring-blue-500 focus:border-blue-500" placeholder="Masukkan password">
+                        </div>
+                        <button onclick="app.login()" class="w-full bg-blue-600 text-white py-3 rounded-lg font-semibold hover:bg-blue-700 transition duration-300 shadow-md">Login</button>
+                        <p id="loginError" class="text-red-500 text-sm text-center h-4"></p>
+                        <p class="text-center text-sm text-gray-500">
+                            Belum punya akun? <button onclick="app.toggleAuthView('register')" class="font-semibold text-blue-600 hover:underline">Daftar di sini</button>
+                        </p>
+                    </div>
+                </div>
+
+                <!-- FORM REGISTRASI -->
+                <div id="registerView" class="auth-view">
+                     <h2 class="text-xl font-semibold text-center mb-4">Buat Akun Baru</h2>
+                     <div class="space-y-4">
+                        <div>
+                            <label for="registerRole" class="block text-sm font-medium text-gray-700">Daftar sebagai:</label>
+                            <select id="registerRole" onchange="app.toggleRegisterIdentifier()" class="mt-1 block w-full px-3 py-2 bg-white border border-gray-300 rounded-md shadow-sm focus:outline-none focus:ring-blue-500 focus:border-blue-500">
+                                <option value="siswa">Siswa</option>
+                                <option value="guru">Guru</option>
+                            </select>
+                        </div>
+                         <div>
+                            <label for="registerFullName" class="block text-sm font-medium text-gray-700">Nama Lengkap:</label>
+                            <input type="text" id="registerFullName" class="mt-1 block w-full px-3 py-2 bg-white border border-gray-300 rounded-md shadow-sm" placeholder="Contoh: Budi Sanjaya">
+                        </div>
+
+                        <!-- Input untuk Siswa (NISN) -->
+                        <div id="nisnInputContainer">
+                            <label for="registerNisn" class="block text-sm font-medium text-gray-700">NISN (9 Karakter):</label>
+                            <input type="text" id="registerNisn" maxlength="9" class="mt-1 block w-full px-3 py-2 bg-white border border-gray-300 rounded-md shadow-sm" placeholder="Masukkan 9 karakter NISN">
+                        </div>
+                        <!-- Input untuk Guru (Username) -->
+                        <div id="usernameInputContainer" style="display: none;">
+                            <label for="registerUsername" class="block text-sm font-medium text-gray-700">Username:</label>
+                            <input type="text" id="registerUsername" class="mt-1 block w-full px-3 py-2 bg-white border border-gray-300 rounded-md shadow-sm" placeholder="Gunakan huruf kecil, tanpa spasi">
+                        </div>
+                        
+                        <div>
+                            <label for="registerPassword" class="block text-sm font-medium text-gray-700">Password:</label>
+                            <input type="password" id="registerPassword" class="mt-1 block w-full px-3 py-2 bg-white border border-gray-300 rounded-md shadow-sm">
+                        </div>
+                        <div>
+                            <label for="registerConfirmPassword" class="block text-sm font-medium text-gray-700">Konfirmasi Password:</label>
+                            <input type="password" id="registerConfirmPassword" class="mt-1 block w-full px-3 py-2 bg-white border border-gray-300 rounded-md shadow-sm">
+                        </div>
+                        <button onclick="app.register()" class="w-full bg-green-600 text-white py-3 rounded-lg font-semibold hover:bg-green-700 transition duration-300 shadow-md">Daftar</button>
+                        <p id="registerError" class="text-red-500 text-sm text-center h-4"></p>
+                        <p class="text-center text-sm text-gray-500">
+                            Sudah punya akun? <button onclick="app.toggleAuthView('login')" class="font-semibold text-blue-600 hover:underline">Login di sini</button>
+                        </p>
+                     </div>
+                </div>
+
+            </div>
+        </div>
+
+        <!-- ===== HALAMAN UTAMA (WRAPPER) ===== -->
+        <div id="mainPage" class="page">
+            <header class="bg-white p-4 rounded-2xl shadow-lg mb-8 flex justify-between items-center">
+                <div class="flex items-center space-x-3">
+                    <img src="https://i.imgur.com/k2oOTe8.png" alt="Logo" class="w-12 h-12 rounded-full">
+                    <div>
+                        <h1 class="text-2xl font-bold text-blue-600">PintarTest</h1>
+                        <p id="welcomeMessage" class="text-gray-500"></p>
+                    </div>
+                </div>
+                <button onclick="app.logout()" class="bg-red-500 text-white px-4 py-2 rounded-lg font-semibold hover:bg-red-600 transition duration-300">Logout</button>
+            </header>
+
+            <main id="contentArea">
+                <!-- Konten dinamis untuk Guru dan Siswa akan dimuat di sini -->
+            </main>
+        </div>
+        
+        <!-- ===== TEMPLATE KONTEN GURU ===== -->
+        <template id="guruTemplate">
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+                 <!-- Navigasi Guru -->
+                <div class="md:col-span-1">
+                    <div class="bg-white p-6 rounded-2xl shadow-lg">
+                        <h2 class="text-xl font-bold mb-4 border-b pb-2">Menu Guru</h2>
+                        <nav class="flex flex-col space-y-2">
+                            <button onclick="app.showGuruView('dashboard')" class="guru-nav-button text-left w-full px-4 py-2 rounded-lg bg-blue-500 text-white">Dashboard</button>
+                            <button onclick="app.showGuruView('manageSoal')" class="guru-nav-button text-left w-full px-4 py-2 rounded-lg hover:bg-gray-200">Manajemen Soal</button>
+                            <button onclick="app.showGuruView('manageUjian')" class="guru-nav-button text-left w-full px-4 py-2 rounded-lg hover:bg-gray-200">Manajemen Ujian</button>
+                            <button onclick="app.showGuruView('hasilUjian')" class="guru-nav-button text-left w-full px-4 py-2 rounded-lg hover:bg-gray-200">Hasil Ujian</button>
+                        </nav>
+                    </div>
+                </div>
+
+                <!-- Konten Guru -->
+                <div class="md:col-span-2">
+                    <!-- Dashboard Guru -->
+                    <div id="guruDashboardView" class="guru-view bg-white p-6 rounded-2xl shadow-lg">
+                        <h2 class="text-2xl font-bold mb-4">Dashboard Guru</h2>
+                        <p class="mb-6 text-gray-600">Selamat datang! Di sini Anda dapat mengelola soal, ujian, dan melihat hasilnya.</p>
+                        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 text-center">
+                            <div class="bg-blue-100 p-4 rounded-lg">
+                                <h3 class="font-bold text-blue-800 text-lg">Total Soal</h3>
+                                <p id="totalSoal" class="text-3xl font-extrabold text-blue-600">0</p>
+                            </div>
+                            <div class="bg-green-100 p-4 rounded-lg">
+                                <h3 class="font-bold text-green-800 text-lg">Total Ujian</h3>
+                                <p id="totalUjian" class="text-3xl font-extrabold text-green-600">0</p>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Manajemen Soal -->
+                    <div id="guruManageSoalView" class="guru-view" style="display: none;">
+                        <div class="bg-white p-6 rounded-2xl shadow-lg mb-6">
+                             <h2 class="text-2xl font-bold mb-4">Buat / Edit Soal</h2>
+                             <div class="space-y-4">
+                                <input type="hidden" id="soalId">
+                                <div>
+                                    <label for="tipeSoal" class="block text-sm font-medium text-gray-700">Tipe Soal</label>
+                                    <select id="tipeSoal" onchange="app.togglePilihanGandaForm()" class="mt-1 block w-full px-3 py-2 bg-white border border-gray-300 rounded-md shadow-sm">
+                                        <option value="pilihan_ganda">Pilihan Ganda</option>
+                                        <option value="esai">Esai</option>
+                                    </select>
+                                </div>
+                                <div>
+                                    <label for="pertanyaan" class="block text-sm font-medium text-gray-700">Pertanyaan</label>
+                                    <textarea id="pertanyaan" rows="3" class="mt-1 block w-full px-3 py-2 bg-white border border-gray-300 rounded-md shadow-sm"></textarea>
+                                </div>
+                                <div id="pilihanGandaForm" class="space-y-2">
+                                    <label class="block text-sm font-medium text-gray-700">Pilihan Jawaban</label>
+                                    <input type="text" id="opsiA" placeholder="Opsi A" class="block w-full px-3 py-2 border border-gray-300 rounded-md">
+                                    <input type="text" id="opsiB" placeholder="Opsi B" class="block w-full px-3 py-2 border border-gray-300 rounded-md">
+                                    <input type="text" id="opsiC" placeholder="Opsi C" class="block w-full px-3 py-2 border border-gray-300 rounded-md">
+                                    <input type="text" id="opsiD" placeholder="Opsi D" class="block w-full px-3 py-2 border border-gray-300 rounded-md">
+                                    <div>
+                                        <label for="jawabanBenar" class="block text-sm font-medium text-gray-700">Kunci Jawaban</label>
+                                        <select id="jawabanBenar" class="mt-1 block w-full px-3 py-2 bg-white border border-gray-300 rounded-md shadow-sm">
+                                            <option value="A">A</option>
+                                            <option value="B">B</option>
+                                            <option value="C">C</option>
+                                            <option value="D">D</option>
+                                        </select>
+                                    </div>
+                                </div>
+                                <div class="flex space-x-2">
+                                    <button onclick="app.simpanSoal()" class="flex-1 bg-blue-600 text-white py-2 rounded-lg font-semibold hover:bg-blue-700">Simpan Soal</button>
+                                    <button onclick="app.resetFormSoal()" class="flex-1 bg-gray-300 text-gray-800 py-2 rounded-lg font-semibold hover:bg-gray-400">Batal</button>
+                                </div>
+                             </div>
+                        </div>
+                        <div class="bg-white p-6 rounded-2xl shadow-lg">
+                            <h2 class="text-2xl font-bold mb-4">Bank Soal</h2>
+                            <div id="bankSoalContainer" class="space-y-4 max-h-96 overflow-y-auto pr-2">
+                                <!-- Daftar soal akan muncul di sini -->
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Manajemen Ujian -->
+                    <div id="guruManageUjianView" class="guru-view" style="display: none;">
+                        <div class="bg-white p-6 rounded-2xl shadow-lg mb-6">
+                             <h2 class="text-2xl font-bold mb-4">Buat Ujian Baru</h2>
+                             <div class="space-y-4">
+                                <div>
+                                    <label for="judulUjian" class="block text-sm font-medium text-gray-700">Judul Ujian</label>
+                                    <input type="text" id="judulUjian" placeholder="Contoh: Ujian Tengah Semester Matematika" class="mt-1 block w-full px-3 py-2 border border-gray-300 rounded-md">
+                                </div>
+                                <div>
+                                    <label for="durasiUjian" class="block text-sm font-medium text-gray-700">Durasi (menit)</label>
+                                    <input type="number" id="durasiUjian" placeholder="Contoh: 60" class="mt-1 block w-full px-3 py-2 border border-gray-300 rounded-md">
+                                </div>
+                                 <div>
+                                    <label for="jumlahSoalUjian" class="block text-sm font-medium text-gray-700">Jumlah Soal</label>
+                                    <input type="number" id="jumlahSoalUjian" placeholder="Jumlah soal acak dari bank soal" class="mt-1 block w-full px-3 py-2 border border-gray-300 rounded-md">
+                                </div>
+                                <button onclick="app.buatUjian()" class="w-full bg-green-600 text-white py-2 rounded-lg font-semibold hover:bg-green-700">Buat Ujian & Generate Token</button>
+                             </div>
+                        </div>
+                        <div class="bg-white p-6 rounded-2xl shadow-lg">
+                            <h2 class="text-2xl font-bold mb-4">Daftar Ujian Aktif</h2>
+                            <div id="daftarUjianContainer" class="space-y-4">
+                                <!-- Daftar ujian akan muncul di sini -->
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Hasil Ujian -->
+                    <div id="guruHasilUjianView" class="guru-view" style="display: none;">
+                        <div class="bg-white p-6 rounded-2xl shadow-lg">
+                            <div class="flex justify-between items-center mb-4">
+                                <h2 class="text-2xl font-bold">Hasil Ujian & Leaderboard</h2>
+                                <button onclick="app.exportNilai()" class="bg-green-500 text-white px-4 py-2 rounded-lg font-semibold hover:bg-green-600 text-sm">Export Excel</button>
+                            </div>
+                            <div>
+                                <label for="filterUjian" class="block text-sm font-medium text-gray-700">Pilih Ujian:</label>
+                                <select id="filterUjian" onchange="app.tampilkanHasilUjian()" class="mt-1 block w-full px-3 py-2 bg-white border border-gray-300 rounded-md shadow-sm"></select>
+                            </div>
+                            <div id="leaderboardContainer" class="mt-4">
+                                <!-- Leaderboard akan ditampilkan di sini -->
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </template>
+        
+        <!-- ===== TEMPLATE KONTEN SISWA ===== -->
+        <template id="siswaTemplate">
+            <div id="siswaDashboardView" class="siswa-view">
+                <div class="bg-white p-8 rounded-2xl shadow-lg text-center">
+                    <h2 class="text-2xl font-bold mb-4">Mulai Ujian</h2>
+                    <p class="text-gray-600 mb-6">Masukkan token ujian yang diberikan oleh guru untuk memulai.</p>
+                    <div class="max-w-sm mx-auto">
+                        <input type="text" id="tokenInput" class="text-center block w-full px-3 py-3 border border-gray-300 rounded-md text-2xl tracking-widest font-mono" placeholder="TOKEN">
+                        <button onclick="app.mulaiUjian()" class="mt-4 w-full bg-blue-600 text-white py-3 rounded-lg font-semibold hover:bg-blue-700 transition duration-300">Mulai Ujian</button>
+                        <p id="tokenError" class="text-red-500 mt-2 text-sm h-4"></p>
+                    </div>
+                </div>
+
+                <div class="bg-white p-8 rounded-2xl shadow-lg mt-8">
+                    <h2 class="text-2xl font-bold mb-4">Riwayat Ujian</h2>
+                    <div id="riwayatUjianContainer" class="space-y-3">
+                        <p class="text-gray-500">Belum ada riwayat ujian.</p>
+                        <!-- Riwayat akan muncul di sini -->
+                    </div>
+                </div>
+            </div>
+
+            <div id="siswaExamView" class="siswa-view" style="display: none;">
+                <div class="bg-white p-6 rounded-2xl shadow-lg">
+                    <div class="flex justify-between items-start border-b pb-4 mb-4">
+                        <div>
+                            <h2 id="examTitle" class="text-2xl font-bold">Judul Ujian</h2>
+                            <p id="examProgress" class="text-gray-500">Soal 1 dari 10</p>
+                        </div>
+                        <div class="bg-red-100 text-red-700 font-bold text-2xl p-3 rounded-lg">
+                            <span id="timer">00:00</span>
+                        </div>
+                    </div>
+
+                    <div id="soalContainer" class="mb-6">
+                        <!-- Konten soal akan dimuat di sini -->
+                    </div>
+                    
+                    <div class="flex justify-between items-center border-t pt-4">
+                        <button onclick="app.prevSoal()" id="prevBtn" class="bg-gray-300 text-gray-800 px-6 py-2 rounded-lg font-semibold hover:bg-gray-400">Sebelumnya</button>
+                        <button onclick="app.nextSoal()" id="nextBtn" class="bg-blue-600 text-white px-6 py-2 rounded-lg font-semibold hover:bg-blue-700">Berikutnya</button>
+                        <button onclick="app.selesaiUjian()" id="finishBtn" class="bg-green-600 text-white px-6 py-2 rounded-lg font-semibold hover:bg-green-700" style="display: none;">Selesaikan Ujian</button>
+                    </div>
+                </div>
+            </div>
+            
+            <div id="siswaResultView" class="siswa-view" style="display: none;">
+                <div class="bg-white p-8 rounded-2xl shadow-lg text-center">
+                    <h2 class="text-3xl font-bold mb-2">Ujian Selesai!</h2>
+                    <p class="text-gray-600 mb-6">Berikut adalah hasil ujian Anda.</p>
+                    <div class="bg-blue-100 border-2 border-blue-300 p-8 rounded-xl max-w-sm mx-auto">
+                        <p class="text-lg font-medium text-blue-800">Skor Anda</p>
+                        <p id="finalScore" class="text-6xl font-extrabold text-blue-600 my-2">100</p>
+                        <p id="scoreDetail" class="text-gray-600">Jawaban benar: 10 dari 10 soal.</p>
+                    </div>
+                    <div id="essayWarning" class="mt-4 text-orange-600 bg-orange-100 p-3 rounded-lg"></div>
+                    <button onclick="app.kembaliKeDashboardSiswa()" class="mt-8 bg-blue-600 text-white py-3 px-8 rounded-lg font-semibold hover:bg-blue-700 transition duration-300">Kembali ke Dashboard</button>
+                </div>
+            </div>
+
+        </template>
+    </div>
+
+    <!-- Modal Konfirmasi -->
+    <div id="confirmationModal" class="fixed inset-0 bg-black bg-opacity-50 flex justify-center items-center z-50" style="display: none;">
+        <div class="bg-white p-6 rounded-lg shadow-xl max-w-sm w-full">
+            <h3 id="modalTitle" class="text-lg font-bold mb-4">Konfirmasi</h3>
+            <p id="modalMessage" class="mb-6">Apakah Anda yakin?</p>
+            <div class="flex justify-end space-x-3">
+                <button id="modalCancel" class="bg-gray-300 text-gray-800 px-4 py-2 rounded-lg hover:bg-gray-400">Batal</button>
+                <button id="modalConfirm" class="bg-red-500 text-white px-4 py-2 rounded-lg hover:bg-red-600">Yakin</button>
+            </div>
+        </div>
+    </div>
+
+
+    <script>
+    class PintarTest {
+        constructor() {
+            // State Aplikasi
+            this.accounts = [];
+            this.currentUser = null;
+            this.currentRole = null;
+            this.bankSoal = [];
+            this.daftarUjian = [];
+            this.hasilUjian = [];
+            this.currentExam = null;
+            this.userAnswers = [];
+            this.currentSoalIndex = 0;
+            this.timerInterval = null;
+
+            this.loadInitialData();
+            this.initEventListeners();
+        }
+
+        // ===== PENGELOLAAN DATA & INISIALISASI =====
+
+        loadInitialData() {
+            this.accounts = JSON.parse(localStorage.getItem('pintarTest_accounts')) || [];
+            this.bankSoal = JSON.parse(localStorage.getItem('pintarTest_bankSoal')) || [
+                { id: 1, tipe: 'pilihan_ganda', pertanyaan: 'Ibukota Indonesia adalah...', opsi: { A: 'Bandung', B: 'Surabaya', C: 'Jakarta', D: 'Medan' }, jawaban: 'C' },
+                { id: 2, tipe: 'pilihan_ganda', pertanyaan: 'Siapakah presiden pertama Indonesia?', opsi: { A: 'Soeharto', B: 'Soekarno', C: 'B.J. Habibie', D: 'Joko Widodo' }, jawaban: 'B' },
+                { id: 3, tipe: 'esai', pertanyaan: 'Jelaskan secara singkat tentang proses fotosintesis.' }
+            ];
+            this.daftarUjian = JSON.parse(localStorage.getItem('pintarTest_daftarUjian')) || [];
+            this.hasilUjian = JSON.parse(localStorage.getItem('pintarTest_hasilUjian')) || [];
+        }
+
+        saveToLocalStorage() {
+            localStorage.setItem('pintarTest_accounts', JSON.stringify(this.accounts));
+            localStorage.setItem('pintarTest_bankSoal', JSON.stringify(this.bankSoal));
+            localStorage.setItem('pintarTest_daftarUjian', JSON.stringify(this.daftarUjian));
+            localStorage.setItem('pintarTest_hasilUjian', JSON.stringify(this.hasilUjian));
+        }
+        
+        initEventListeners() {
+            document.getElementById('loginView').addEventListener('keypress', (e) => {
+                if (e.key === 'Enter') this.login();
+            });
+            document.getElementById('registerView').addEventListener('keypress', (e) => {
+                if (e.key === 'Enter') this.register();
+            });
+        }
+
+
+        // ===== FUNGSI OTENTIKASI =====
+        
+        toggleAuthView(viewName) {
+            document.querySelectorAll('.auth-view').forEach(view => view.classList.remove('active-auth-view'));
+            document.getElementById(`${viewName}View`).classList.add('active-auth-view');
+        }
+
+        toggleRegisterIdentifier() {
+            const role = document.getElementById('registerRole').value;
+            const nisnContainer = document.getElementById('nisnInputContainer');
+            const usernameContainer = document.getElementById('usernameInputContainer');
+            
+            if (role === 'siswa') {
+                nisnContainer.style.display = 'block';
+                usernameContainer.style.display = 'none';
+            } else { // guru
+                nisnContainer.style.display = 'none';
+                usernameContainer.style.display = 'block';
+            }
+        }
+
+        register() {
+            const role = document.getElementById('registerRole').value;
+            const fullName = document.getElementById('registerFullName').value.trim();
+            const password = document.getElementById('registerPassword').value;
+            const confirmPassword = document.getElementById('registerConfirmPassword').value;
+            const errorEl = document.getElementById('registerError');
+            
+            let identifier;
+            if (role === 'siswa') {
+                identifier = document.getElementById('registerNisn').value.trim();
+                if (identifier.length !== 9) {
+                    errorEl.textContent = 'NISN harus terdiri dari 9 karakter.';
+                    return;
+                }
+            } else { // guru
+                identifier = document.getElementById('registerUsername').value.trim().toLowerCase();
+                 if (/\s/.test(identifier)) {
+                    errorEl.textContent = 'Username tidak boleh mengandung spasi.';
+                    return;
+                }
+            }
+
+            if (!fullName || !identifier || !password || !confirmPassword) {
+                errorEl.textContent = 'Semua field wajib diisi.';
+                return;
+            }
+            if (password !== confirmPassword) {
+                errorEl.textContent = 'Password dan konfirmasi password tidak cocok.';
+                return;
+            }
+            if (this.accounts.some(acc => acc.username === identifier)) {
+                errorEl.textContent = (role === 'siswa' ? 'NISN' : 'Username') + ' sudah terdaftar.';
+                return;
+            }
+
+            const newAccount = { role, fullName, username: identifier, password };
+            this.accounts.push(newAccount);
+            this.saveToLocalStorage();
+
+            alert('Registrasi berhasil! Silakan login dengan akun Anda.');
+            errorEl.textContent = '';
+            // Reset form
+            document.getElementById('registerFullName').value = '';
+            document.getElementById('registerNisn').value = '';
+            document.getElementById('registerUsername').value = '';
+            document.getElementById('registerPassword').value = '';
+            document.getElementById('registerConfirmPassword').value = '';
+
+            this.toggleAuthView('login');
+        }
+
+        login() {
+            const username = document.getElementById('loginUsername').value.trim();
+            const password = document.getElementById('loginPassword').value;
+            const errorEl = document.getElementById('loginError');
+
+            const account = this.accounts.find(acc => acc.username.toLowerCase() === username.toLowerCase());
+            
+            if (!account) {
+                errorEl.textContent = 'Username / NISN tidak ditemukan.';
+                return;
+            }
+            if (account.password !== password) {
+                errorEl.textContent = 'Password salah.';
+                return;
+            }
+            
+            this.currentUser = account.fullName;
+            this.currentRole = account.role;
+            errorEl.textContent = '';
+            
+            this.navigateTo('mainPage');
+            this.renderMainPage();
+        }
+
+        logout() {
+            this.showConfirmationModal('Logout', 'Apakah Anda yakin ingin keluar?', () => {
+                this.currentUser = null;
+                this.currentRole = null;
+                document.getElementById('loginUsername').value = '';
+                document.getElementById('loginPassword').value = '';
+                this.navigateTo('authPage');
+            });
+        }
+
+
+        // ===== NAVIGASI & RENDER =====
+
+        navigateTo(pageId) {
+            document.querySelectorAll('.page').forEach(page => page.classList.remove('active-page'));
+            document.getElementById(pageId).classList.add('active-page');
+        }
+
+        renderMainPage() {
+            const contentArea = document.getElementById('contentArea');
+            const welcomeMessage = document.getElementById('welcomeMessage');
+            welcomeMessage.textContent = `Selamat datang, ${this.currentUser}!`;
+            
+            if (this.currentRole === 'guru') {
+                const guruTemplate = document.getElementById('guruTemplate').content.cloneNode(true);
+                contentArea.innerHTML = '';
+                contentArea.appendChild(guruTemplate);
+                this.updateGuruDashboardStats();
+                this.renderBankSoal();
+                this.renderDaftarUjian();
+                this.populateFilterUjian();
+                this.tampilkanHasilUjian();
+            } else {
+                const siswaTemplate = document.getElementById('siswaTemplate').content.cloneNode(true);
+                contentArea.innerHTML = '';
+                contentArea.appendChild(siswaTemplate);
+                this.renderRiwayatUjian();
+            }
+        }
+        
+        showGuruView(viewName) {
+            document.querySelectorAll('.guru-view').forEach(view => view.style.display = 'none');
+            document.getElementById(`guru${viewName.charAt(0).toUpperCase() + viewName.slice(1)}View`).style.display = 'block';
+            
+            document.querySelectorAll('.guru-nav-button').forEach(btn => btn.classList.remove('bg-blue-500', 'text-white'));
+            const activeButton = document.querySelector(`button[onclick="app.showGuruView('${viewName}')"]`);
+            activeButton.classList.add('bg-blue-500', 'text-white');
+        }
+
+        showSiswaView(viewName) {
+            document.querySelectorAll('.siswa-view').forEach(view => view.style.display = 'none');
+            document.getElementById(`siswa${viewName.charAt(0).toUpperCase() + viewName.slice(1)}View`).style.display = 'block';
+        }
+
+
+        // ===== FUNGSI KHUSUS GURU =====
+
+        // --- MANAJEMEN SOAL ---
+        togglePilihanGandaForm() {
+            const tipeSoal = document.getElementById('tipeSoal').value;
+            document.getElementById('pilihanGandaForm').style.display = tipeSoal === 'pilihan_ganda' ? 'block' : 'none';
+        }
+
+        simpanSoal() {
+            const id = document.getElementById('soalId').value;
+            const tipe = document.getElementById('tipeSoal').value;
+            const pertanyaan = document.getElementById('pertanyaan').value.trim();
+
+            if (!pertanyaan) {
+                alert('Pertanyaan tidak boleh kosong.');
+                return;
+            }
+
+            let soalData = { tipe, pertanyaan };
+
+            if (tipe === 'pilihan_ganda') {
+                soalData.opsi = {
+                    A: document.getElementById('opsiA').value.trim(),
+                    B: document.getElementById('opsiB').value.trim(),
+                    C: document.getElementById('opsiC').value.trim(),
+                    D: document.getElementById('opsiD').value.trim(),
+                };
+                soalData.jawaban = document.getElementById('jawabanBenar').value;
+
+                if (Object.values(soalData.opsi).some(opsi => !opsi)) {
+                    alert('Semua opsi pilihan ganda harus diisi.');
+                    return;
+                }
+            }
+
+            if (id) {
+                const index = this.bankSoal.findIndex(soal => soal.id == id);
+                this.bankSoal[index] = { ...this.bankSoal[index], ...soalData };
+            } else {
+                soalData.id = Date.now();
+                this.bankSoal.push(soalData);
+            }
+
+            this.saveToLocalStorage();
+            this.renderBankSoal();
+            this.resetFormSoal();
+            this.updateGuruDashboardStats();
+        }
+
+        editSoal(id) {
+            const soal = this.bankSoal.find(s => s.id === id);
+            document.getElementById('soalId').value = soal.id;
+            document.getElementById('tipeSoal').value = soal.tipe;
+            document.getElementById('pertanyaan').value = soal.pertanyaan;
+
+            this.togglePilihanGandaForm();
+
+            if (soal.tipe === 'pilihan_ganda') {
+                document.getElementById('opsiA').value = soal.opsi.A;
+                document.getElementById('opsiB').value = soal.opsi.B;
+                document.getElementById('opsiC').value = soal.opsi.C;
+                document.getElementById('opsiD').value = soal.opsi.D;
+                document.getElementById('jawabanBenar').value = soal.jawaban;
+            }
+        }
+        
+        hapusSoal(id) {
+            this.showConfirmationModal('Hapus Soal', 'Apakah Anda yakin ingin menghapus soal ini?', () => {
+                this.bankSoal = this.bankSoal.filter(soal => soal.id !== id);
+                this.saveToLocalStorage();
+                this.renderBankSoal();
+                this.updateGuruDashboardStats();
+            });
+        }
+        
+        resetFormSoal() {
+            document.getElementById('soalId').value = '';
+            document.getElementById('pertanyaan').value = '';
+            document.getElementById('tipeSoal').value = 'pilihan_ganda';
+            if (document.getElementById('opsiA')) {
+                document.getElementById('opsiA').value = '';
+                document.getElementById('opsiB').value = '';
+                document.getElementById('opsiC').value = '';
+                document.getElementById('opsiD').value = '';
+                document.getElementById('jawabanBenar').value = 'A';
+            }
+            this.togglePilihanGandaForm();
+        }
+
+        renderBankSoal() {
+            const container = document.getElementById('bankSoalContainer');
+            container.innerHTML = '';
+            if (this.bankSoal.length === 0) {
+                container.innerHTML = '<p class="text-gray-500">Bank soal masih kosong.</p>';
+                return;
+            }
+            this.bankSoal.forEach(soal => {
+                const soalElement = document.createElement('div');
+                soalElement.className = 'border p-4 rounded-lg bg-gray-50';
+                soalElement.innerHTML = `
+                    <p class="font-semibold">${soal.pertanyaan}</p>
+                    <p class="text-sm text-gray-500 capitalize">Tipe: ${soal.tipe.replace('_', ' ')}</p>
+                    <div class="mt-2 text-right space-x-2">
+                        <button onclick="app.editSoal(${soal.id})" class="text-blue-600 hover:underline text-sm">Edit</button>
+                        <button onclick="app.hapusSoal(${soal.id})" class="text-red-600 hover:underline text-sm">Hapus</button>
+                    </div>
+                `;
+                container.appendChild(soalElement);
+            });
+        }
+        
+        // --- MANAJEMEN UJIAN ---
+        
+        buatUjian() {
+            const judul = document.getElementById('judulUjian').value.trim();
+            const durasi = parseInt(document.getElementById('durasiUjian').value);
+            const jumlahSoal = parseInt(document.getElementById('jumlahSoalUjian').value);
+            
+            if (!judul || !durasi || !jumlahSoal) {
+                alert('Semua field harus diisi.');
+                return;
+            }
+            
+            if (jumlahSoal > this.bankSoal.length) {
+                alert(`Jumlah soal (${jumlahSoal}) melebihi yang ada di bank soal (${this.bankSoal.length}).`);
+                return;
+            }
+            
+            const shuffledSoal = [...this.bankSoal].sort(() => 0.5 - Math.random());
+            const selectedSoal = shuffledSoal.slice(0, jumlahSoal);
+            
+            const ujian = {
+                id: Date.now(),
+                judul,
+                durasi,
+                jumlahSoal,
+                token: this.generateToken(),
+                soalIds: selectedSoal.map(s => s.id)
+            };
+            
+            this.daftarUjian.push(ujian);
+            this.saveToLocalStorage();
+            this.renderDaftarUjian();
+            this.updateGuruDashboardStats();
+            this.populateFilterUjian();
+            
+            document.getElementById('judulUjian').value = '';
+            document.getElementById('durasiUjian').value = '';
+            document.getElementById('jumlahSoalUjian').value = '';
+        }
+        
+        generateToken() {
+            return Math.random().toString(36).substring(2, 8).toUpperCase();
+        }
+        
+        renderDaftarUjian() {
+            const container = document.getElementById('daftarUjianContainer');
+            container.innerHTML = '';
+            if (this.daftarUjian.length === 0) {
+                container.innerHTML = '<p class="text-gray-500">Belum ada ujian yang dibuat.</p>';
+                return;
+            }
+            this.daftarUjian.forEach(ujian => {
+                const ujianElement = document.createElement('div');
+                ujianElement.className = 'border p-4 rounded-lg bg-gray-50 flex justify-between items-center';
+                ujianElement.innerHTML = `
+                    <div>
+                        <p class="font-bold text-lg">${ujian.judul}</p>
+                        <p class="text-sm text-gray-600">${ujian.jumlahSoal} soal, ${ujian.durasi} menit</p>
+                        <p class="text-sm text-gray-500 mt-2">Token: <span class="font-mono bg-gray-200 px-2 py-1 rounded">${ujian.token}</span></p>
+                    </div>
+                    <button onclick="app.hapusUjian(${ujian.id})" class="text-red-500 hover:text-red-700 font-semibold">Hapus</button>
+                `;
+                container.appendChild(ujianElement);
+            });
+        }
+
+        hapusUjian(id) {
+             this.showConfirmationModal('Hapus Ujian', 'Menghapus ujian juga akan menghapus semua hasil terkait. Yakin?', () => {
+                this.daftarUjian = this.daftarUjian.filter(u => u.id !== id);
+                this.hasilUjian = this.hasilUjian.filter(h => h.ujianId !== id);
+                this.saveToLocalStorage();
+                this.renderDaftarUjian();
+                this.updateGuruDashboardStats();
+                this.populateFilterUjian();
+                this.tampilkanHasilUjian();
+            });
+        }
+        
+        // --- HASIL UJIAN ---
+        populateFilterUjian() {
+            const filter = document.getElementById('filterUjian');
+            if (!filter) return;
+            filter.innerHTML = '<option value="semua">Semua Ujian</option>';
+            this.daftarUjian.forEach(ujian => {
+                const option = document.createElement('option');
+                option.value = ujian.id;
+                option.textContent = ujian.judul;
+                filter.appendChild(option);
+            });
+        }
+        
+        tampilkanHasilUjian() {
+            const filterUjianId = document.getElementById('filterUjian').value;
+            const container = document.getElementById('leaderboardContainer');
+            container.innerHTML = '';
+            
+            let filteredHasil = this.hasilUjian;
+            if (filterUjianId !== 'semua') {
+                filteredHasil = this.hasilUjian.filter(h => h.ujianId == filterUjianId);
+            }
+            
+            if (filteredHasil.length === 0) {
+                container.innerHTML = '<p class="text-gray-500 text-center mt-4">Belum ada hasil untuk ujian ini.</p>';
+                return;
+            }
+            
+            filteredHasil.sort((a, b) => b.skor - a.skor);
+            
+            const table = document.createElement('table');
+            table.className = 'w-full text-left border-collapse mt-4';
+            table.innerHTML = `
+                <thead>
+                    <tr class="bg-gray-100">
+                        <th class="p-2 border">Peringkat</th>
+                        <th class="p-2 border">Nama Siswa</th>
+                        <th class="p-2 border">Judul Ujian</th>
+                        <th class="p-2 border">Skor</th>
+                    </tr>
+                </thead>
+                <tbody></tbody>
+            `;
+            const tbody = table.querySelector('tbody');
+            filteredHasil.forEach((hasil, index) => {
+                const ujian = this.daftarUjian.find(u => u.id === hasil.ujianId);
+                const row = document.createElement('tr');
+                row.className = 'border-b';
+                row.innerHTML = `
+                    <td class="p-2 border font-bold text-center">${index + 1}</td>
+                    <td class="p-2 border">${hasil.username}</td>
+                    <td class="p-2 border">${ujian ? ujian.judul : 'Ujian Dihapus'}</td>
+                    <td class="p-2 border font-bold">${hasil.skor.toFixed(0)}</td>
+                `;
+                tbody.appendChild(row);
+            });
+            
+            container.appendChild(table);
+        }
+
+        exportNilai() {
+            const filterUjianId = document.getElementById('filterUjian').value;
+            let dataToExport = this.hasilUjian;
+            if (filterUjianId !== 'semua') {
+                dataToExport = this.hasilUjian.filter(h => h.ujianId == filterUjianId);
+            }
+            
+            if (dataToExport.length === 0) {
+                alert('Tidak ada data untuk diexport.');
+                return;
+            }
+            
+            dataToExport.sort((a, b) => b.skor - a.skor);
+            
+            let csvContent = "data:text/csv;charset=utf-8,Peringkat,Nama Siswa,Judul Ujian,Skor,Waktu Selesai\n";
+            dataToExport.forEach((hasil, index) => {
+                const ujian = this.daftarUjian.find(u => u.id === hasil.ujianId);
+                const row = [
+                    index + 1,
+                    hasil.username,
+                    ujian ? ujian.judul.replace(/,/g, '') : 'N/A',
+                    hasil.skor.toFixed(0),
+                    new Date(hasil.timestamp).toLocaleString('id-ID')
+                ].join(',');
+                csvContent += row + "\n";
+            });
+            
+            const encodedUri = encodeURI(csvContent);
+            const link = document.createElement("a");
+            link.setAttribute("href", encodedUri);
+            link.setAttribute("download", "hasil_ujian.csv");
+            document.body.appendChild(link);
+            link.click();
+            document.body.removeChild(link);
+        }
+
+        updateGuruDashboardStats() {
+            if (this.currentRole === 'guru') {
+                document.getElementById('totalSoal').textContent = this.bankSoal.length;
+                document.getElementById('totalUjian').textContent = this.daftarUjian.length;
+            }
+        }
+        
+        // ===== FUNGSI KHUSUS SISWA =====
+        mulaiUjian() {
+            const token = document.getElementById('tokenInput').value.trim().toUpperCase();
+            const tokenError = document.getElementById('tokenError');
+            
+            const ujian = this.daftarUjian.find(u => u.token === token);
+            if (!ujian) {
+                tokenError.textContent = 'Token tidak valid atau ujian tidak ditemukan.';
+                return;
+            }
+            
+            const sudahMengerjakan = this.hasilUjian.some(h => h.ujianId === ujian.id && h.username === this.currentUser);
+            if (sudahMengerjakan) {
+                tokenError.textContent = 'Anda sudah pernah mengerjakan ujian ini.';
+                return;
+            }
+
+            this.currentExam = {
+                ...ujian,
+                soal: ujian.soalIds.map(id => this.bankSoal.find(s => s.id === id)).filter(Boolean)
+            };
+            
+            this.currentExam.soal.sort(() => Math.random() - 0.5);
+            this.currentExam.soal.forEach(s => {
+                if (s.tipe === 'pilihan_ganda') {
+                    let entries = Object.entries(s.opsi);
+                    entries.sort(() => Math.random() - 0.5);
+                    s.shuffledOpsi = Object.fromEntries(entries);
+                }
+            });
+
+            this.userAnswers = new Array(this.currentExam.soal.length).fill(null);
+            this.currentSoalIndex = 0;
+            
+            tokenError.textContent = '';
+            this.showSiswaView('Exam');
+            this.renderSoal();
+            this.startTimer(ujian.durasi);
+        }
+
+        renderSoal() {
+            const soal = this.currentExam.soal[this.currentSoalIndex];
+            const container = document.getElementById('soalContainer');
+            document.getElementById('examTitle').textContent = this.currentExam.judul;
+            document.getElementById('examProgress').textContent = `Soal ${this.currentSoalIndex + 1} dari ${this.currentExam.soal.length}`;
+            
+            let content = `<div class="prose max-w-none"><p class="text-lg font-medium">${this.currentSoalIndex + 1}. ${soal.pertanyaan}</p></div>`;
+            
+            if (soal.tipe === 'pilihan_ganda') {
+                content += '<div class="space-y-3 mt-4">';
+                for (const [key, value] of Object.entries(soal.shuffledOpsi)) {
+                    const isChecked = this.userAnswers[this.currentSoalIndex] === key;
+                    content += `
+                        <label class="flex items-center p-3 border rounded-lg cursor-pointer hover:bg-gray-100 ${isChecked ? 'bg-blue-100 border-blue-400' : ''}">
+                            <input type="radio" name="jawaban" value="${key}" class="h-5 w-5 text-blue-600 focus:ring-blue-500" onchange="app.simpanJawaban('${key}')" ${isChecked ? 'checked' : ''}>
+                            <span class="ml-3 text-gray-700">${key}. ${value}</span>
+                        </label>
+                    `;
+                }
+                content += '</div>';
+            } else { // Esai
+                const jawabanTersimpan = this.userAnswers[this.currentSoalIndex] || '';
+                content += `
+                    <div class="mt-4">
+                        <textarea oninput="app.simpanJawaban(this.value)" class="w-full p-2 border rounded-md" rows="6" placeholder="Ketik jawaban esai Anda di sini...">${jawabanTersimpan}</textarea>
+                    </div>
+                `;
+            }
+            
+            container.innerHTML = content;
+            this.updateNavButtons();
+        }
+
+        simpanJawaban(jawaban) {
+            this.userAnswers[this.currentSoalIndex] = jawaban;
+        }
+
+        updateNavButtons() {
+            document.getElementById('prevBtn').style.display = this.currentSoalIndex === 0 ? 'none' : 'inline-block';
+            document.getElementById('nextBtn').style.display = this.currentSoalIndex === this.currentExam.soal.length - 1 ? 'none' : 'inline-block';
+            document.getElementById('finishBtn').style.display = this.currentSoalIndex === this.currentExam.soal.length - 1 ? 'inline-block' : 'none';
+        }
+
+        nextSoal() {
+            if (this.currentSoalIndex < this.currentExam.soal.length - 1) {
+                this.currentSoalIndex++;
+                this.renderSoal();
+            }
+        }
+
+        prevSoal() {
+            if (this.currentSoalIndex > 0) {
+                this.currentSoalIndex--;
+                this.renderSoal();
+            }
+        }
+        
+        selesaiUjian(isTimeout = false) {
+             if (isTimeout) {
+                this.submitHasil();
+            } else {
+                this.showConfirmationModal('Selesaikan Ujian', 'Anda yakin ingin menyelesaikan ujian?', () => {
+                    this.submitHasil();
+                });
+            }
+        }
+
+        submitHasil() {
+            clearInterval(this.timerInterval);
+            let correctAnswers = 0;
+            let totalPg = 0;
+            let hasEssay = false;
+
+            this.currentExam.soal.forEach((soal, index) => {
+                if (soal.tipe === 'pilihan_ganda') {
+                    totalPg++;
+                    if (this.userAnswers[index] === soal.jawaban) {
+                        correctAnswers++;
+                    }
+                }
+                if (soal.tipe === 'esai') {
+                    hasEssay = true;
+                }
+            });
+
+            const score = totalPg > 0 ? (correctAnswers / totalPg) * 100 : 100;
+            
+            const hasil = {
+                username: this.currentUser,
+                ujianId: this.currentExam.id,
+                skor: score,
+                jawaban: this.userAnswers,
+                timestamp: Date.now()
+            };
+            this.hasilUjian.push(hasil);
+            this.saveToLocalStorage();
+
+            document.getElementById('finalScore').textContent = score.toFixed(0);
+            document.getElementById('scoreDetail').textContent = `Jawaban benar: ${correctAnswers} dari ${totalPg} soal pilihan ganda.`;
+            
+            const essayWarning = document.getElementById('essayWarning');
+            if (hasEssay) {
+                essayWarning.textContent = 'Catatan: Skor hanya untuk soal pilihan ganda. Jawaban esai akan diperiksa manual oleh guru.';
+                essayWarning.style.display = 'block';
+            } else {
+                essayWarning.style.display = 'none';
+            }
+            
+            this.showSiswaView('Result');
+        }
+        
+        startTimer(durationInMinutes) {
+            let timeRemaining = durationInMinutes * 60;
+            const timerElement = document.getElementById('timer');
+            
+            this.timerInterval = setInterval(() => {
+                const minutes = Math.floor(timeRemaining / 60);
+                const seconds = timeRemaining % 60;
+                
+                timerElement.textContent = `${String(minutes).padStart(2, '0')}:${String(seconds).padStart(2, '0')}`;
+                
+                if (timeRemaining <= 0) {
+                    clearInterval(this.timerInterval);
+                    alert('Waktu habis!');
+                    this.selesaiUjian(true);
+                }
+                
+                timeRemaining--;
+            }, 1000);
+        }
+
+        kembaliKeDashboardSiswa() {
+            this.currentExam = null;
+            this.userAnswers = [];
+            this.currentSoalIndex = 0;
+            this.showSiswaView('Dashboard');
+            this.renderRiwayatUjian();
+        }
+
+        renderRiwayatUjian() {
+            const container = document.getElementById('riwayatUjianContainer');
+            const riwayatUser = this.hasilUjian.filter(h => h.username === this.currentUser);
+
+            if (riwayatUser.length === 0) {
+                container.innerHTML = '<p class="text-gray-500">Belum ada riwayat ujian.</p>';
+                return;
+            }
+
+            container.innerHTML = '';
+            riwayatUser.sort((a,b) => b.timestamp - a.timestamp).forEach(hasil => {
+                const ujian = this.daftarUjian.find(u => u.id === hasil.ujianId);
+                const element = document.createElement('div');
+                element.className = 'flex justify-between items-center p-3 bg-gray-50 rounded-lg border';
+                element.innerHTML = `
+                    <div>
+                        <p class="font-semibold">${ujian ? ujian.judul : 'Ujian Dihapus'}</p>
+                        <p class="text-sm text-gray-500">Dikerjakan pada: ${new Date(hasil.timestamp).toLocaleString('id-ID')}</p>
+                    </div>
+                    <div class="text-right">
+                        <p class="font-bold text-lg text-blue-600">Skor: ${hasil.skor.toFixed(0)}</p>
+                    </div>
+                `;
+                container.appendChild(element);
+            });
+        }
+        
+        // ===== UTILITAS =====
+        showConfirmationModal(title, message, onConfirm) {
+            const modal = document.getElementById('confirmationModal');
+            document.getElementById('modalTitle').textContent = title;
+            document.getElementById('modalMessage').textContent = message;
+            
+            const confirmBtn = document.getElementById('modalConfirm');
+            const cancelBtn = document.getElementById('modalCancel');
+
+            const confirmHandler = () => {
+                onConfirm();
+                modal.style.display = 'none';
+                confirmBtn.replaceWith(confirmBtn.cloneNode(true));
+            };
+            
+            const cancelHandler = () => {
+                modal.style.display = 'none';
+                 cancelBtn.replaceWith(cancelBtn.cloneNode(true));
+            };
+            
+            modal.querySelector('#modalConfirm').onclick = confirmHandler;
+            modal.querySelector('#modalCancel').onclick = cancelHandler;
+
+            modal.style.display = 'flex';
+        }
+    }
+
+    const app = new PintarTest();
+    </script>
+
+</body>
+</html>
+
